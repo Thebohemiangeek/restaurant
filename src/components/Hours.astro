@@ -1,0 +1,147 @@
+---
+import { hours } from '../data/site';
+
+interface Props {
+  compact?: boolean;
+  /** Show a live "open now" badge (tiny progressive-enhancement script). */
+  live?: boolean;
+}
+const { compact = false, live = false } = Astro.props;
+const fmt = (t: string) => {
+  const [h, m] = t.split(':').map(Number) as [number, number];
+  const suffix = h >= 12 ? 'pm' : 'am';
+  const h12 = h % 12 || 12;
+  return m ? `${h12}:${String(m).padStart(2, '0')}${suffix}` : `${h12}${suffix}`;
+};
+---
+
+<div class:list={['hours', { compact }]}>
+  {live && <p class="status" data-hours-status hidden aria-live="polite" />}
+  <dl data-hours={live ? JSON.stringify(hours) : undefined}>
+    {
+      hours.map((slot) => (
+        <div class="row">
+          <dt>{slot.label}</dt>
+          <dd>
+            {slot.opens && slot.closes ? (
+              <>
+                <time datetime={slot.opens}>{fmt(slot.opens)}</time> – <time datetime={slot.closes}>{fmt(slot.closes)}</time>
+              </>
+            ) : (
+              'Closed'
+            )}
+            {!compact && slot.note && <span class="note">{slot.note}</span>}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+{
+  live && (
+    <script>
+      // Progressive enhancement: works out London time without any library.
+      const dl = document.querySelector<HTMLElement>('[data-hours]');
+      const out = document.querySelector<HTMLElement>('[data-hours-status]');
+      if (dl && out) {
+        type Slot = { days: string[]; opens?: string; closes?: string };
+        const slots: Slot[] = JSON.parse(dl.dataset.hours ?? '[]');
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/London',
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).formatToParts(new Date());
+        const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+        const day = get('weekday').slice(0, 2);
+        const now = `${get('hour')}:${get('minute')}`;
+        const today = slots.find((s) => s.days.includes(day));
+        const open = !!(today?.opens && today.closes && now >= today.opens && now < today.closes);
+        out.textContent = open
+          ? `Open now (London time) — until ${today!.closes}`
+          : 'Closed right now (London time)';
+        out.dataset.open = String(open);
+        out.hidden = false;
+      }
+    </script>
+  )
+}
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem 1.5rem;
+  }
+
+  /* Each row is a subgrid, so the day and time columns line up across rows
+     while keeping a proper <div> wrapper per pair for semantics and styling. */
+  .row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    display: block;
+    font-family: var(--font-script);
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--gold);
+  }
+
+  .compact dl {
+    gap: 0.35rem 1rem;
+  }
+
+  .compact .row {
+    padding-bottom: 0.35rem;
+    border: 0;
+  }
+
+  .compact dt {
+    font-weight: 500;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: var(--ink-3);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .status::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .status[data-open='true']::before {
+    background: #6fdc8c;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #6fdc8c 25%, transparent);
+  }
+</style>

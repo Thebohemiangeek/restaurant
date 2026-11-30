@@ -1,0 +1,294 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import DietTags from '../components/DietTags.astro';
+import { courses } from '../content.config';
+import { formatPrice, site } from '../data/site';
+import heroImage from '../assets/hero-menu.jpg';
+
+const courseInfo: Record<(typeof courses)[number], { title: string; note: string }> = {
+  brunch: { title: 'Brunch & bakes', note: 'Served all day, because who decides when breakfast ends?' },
+  bowls: { title: 'Soups & bowls', note: 'Made fresh each morning; ask for bread to dunk.' },
+  salads: { title: 'Salads', note: 'Leaves and fruit from the market, dressed to order.' },
+  sweets: { title: 'Sweets', note: 'Baked in-house. Very important dates welcome.' },
+  tea: { title: 'Tea & tonics', note: 'Pots are bottomless when you stay for a meal.' },
+};
+
+const dishes = await getCollection('menu');
+const sections = courses
+  .map((course) => ({
+    id: course,
+    ...courseInfo[course],
+    items: dishes.filter((d) => d.data.course === course).sort((a, b) => a.data.order - b.data.order),
+  }))
+  .filter((s) => s.items.length > 0);
+
+const menuJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Menu',
+  name: `${site.name} menu`,
+  inLanguage: 'en-GB',
+  hasMenuSection: sections.map((s) => ({
+    '@type': 'MenuSection',
+    name: s.title,
+    hasMenuItem: s.items.map((d) => ({
+      '@type': 'MenuItem',
+      name: d.data.name.replace(/[“”]/g, ''),
+      description: d.body?.trim(),
+      offers: { '@type': 'Offer', price: (d.data.price / 100).toFixed(2), priceCurrency: 'GBP' },
+    })),
+  })),
+};
+---
+
+<BaseLayout
+  title="Menu"
+  description="The Toomalie Day menu: all-day brunch, soups and bowls, market salads, unbirthday cake and bottomless pots of tea."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(menuJsonLd)} />
+
+  <PageHero eyebrow="fresh from the market" title="Our menu" image={heroImage}>
+    <p class="lede">
+      Small, seasonal and cooked from scratch. Prices include VAT; a discretionary 10% service charge goes
+      entirely to the team.
+    </p>
+  </PageHero>
+
+  <nav class="course-nav" aria-label="Menu sections">
+    <ul>
+      {
+        sections.map((s) => (
+          <li>
+            <a href={`#${s.id}`}>{s.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="menu page-grid">
+    {
+      sections.map((s) => (
+        <section class="course" id={s.id} aria-labelledby={`${s.id}-title`}>
+          <header class="course-head">
+            <h2 id={`${s.id}-title`}>{s.title}</h2>
+            <p>{s.note}</p>
+          </header>
+          <ul class="items" role="list">
+            {s.items.map((d) => (
+              <li class="item reveal">
+                {d.data.image ? (
+                  <Picture
+                    src={d.data.image}
+                    alt={d.data.imageAlt ?? ''}
+                    formats={['avif', 'webp']}
+                    widths={[112, 224]}
+                    sizes="7rem"
+                    pictureAttributes={{ class: 'pic thumb' }}
+                  />
+                ) : (
+                  <span class="thumb thumb--empty" aria-hidden="true">
+                    {d.data.name.replace(/[“”"]/g, '').charAt(0)}
+                  </span>
+                )}
+                <h3 class="name">{d.data.name}</h3>
+                <span class="leader" aria-hidden="true" />
+                <p class="price">
+                  <span class="visually-hidden">Price: </span>
+                  {formatPrice(d.data.price)}
+                </p>
+                <div class="details">
+                  <p>{d.body}</p>
+                  <p class="ingredients">
+                    <span class="visually-hidden">Ingredients: </span>
+                    {d.data.ingredients.join(' · ')}
+                  </p>
+                  <DietTags tags={d.data.dietary} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <aside class="allergens" aria-label="Allergens and dietary key">
+      <p>
+        <strong>V</strong> vegetarian · <strong>VG</strong> vegan · <strong>GF</strong> gluten-free. Please tell us about any
+        allergies when you book — our kitchen handles nuts, gluten and dairy.
+      </p>
+      <a class="button" href="/visit/#book">Book a table</a>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .course-nav {
+    position: sticky;
+    top: var(--header-h, 6.75rem);
+    z-index: 10;
+    background: var(--ink-2);
+    border-block: 1px solid var(--line);
+  }
+
+  .course-nav ul {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    max-width: calc(var(--content) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding: 0.6rem var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .course-nav a {
+    display: block;
+    white-space: nowrap;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .course-nav a:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  @media (min-width: 48rem) {
+    .course-nav {
+      top: var(--header-h, 4.1rem);
+    }
+  }
+
+  .menu {
+    padding-block: clamp(2.5rem, 7vw, 5rem);
+    row-gap: clamp(3rem, 8vw, 5.5rem);
+  }
+
+  .course {
+    scroll-margin-top: 10rem;
+  }
+
+  .course-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .course-head h2 {
+    font-size: var(--step-3);
+  }
+
+  .course-head p {
+    font-family: var(--font-script);
+    font-size: var(--step-1);
+    color: var(--gold);
+  }
+
+  .items {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: 2rem 3.5rem;
+  }
+
+  /* Thumb | name ...... price, with details under the name. A dotted leader
+     line fills the free track between name and price. */
+  .item {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      'thumb name leader price'
+      'thumb details details details';
+    column-gap: 1rem;
+    row-gap: 0.35rem;
+    align-items: baseline;
+  }
+
+  :global(.thumb) {
+    grid-area: thumb;
+    align-self: start;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--line);
+  }
+
+  .thumb--empty {
+    display: grid;
+    place-items: center;
+    background: var(--ink-3);
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-style: italic;
+  }
+
+  .name {
+    grid-area: name;
+    font-size: var(--step-1);
+  }
+
+  .leader {
+    grid-area: leader;
+    border-bottom: 2px dotted var(--line);
+    translate: 0 -0.3rem;
+    min-width: 1rem;
+  }
+
+  .price {
+    grid-area: price;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--gold);
+  }
+
+  .details {
+    grid-area: details;
+    color: var(--muted);
+    font-size: 0.95rem;
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+
+  .ingredients {
+    color: var(--cream);
+    font-size: 0.85rem;
+    text-transform: lowercase;
+  }
+
+  .allergens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.75rem 2rem;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  .allergens p {
+    max-width: 55ch;
+  }
+
+  .allergens strong {
+    color: var(--cream);
+  }
+</style>

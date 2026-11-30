@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Hours from '../components/Hours.astro';
+import { site } from '../data/site';
+import heroImage from '../assets/hero-contact.jpg';
+
+// Half-hour slots from 08:00 to 21:30 (last seating on Saturdays).
+const times = Array.from({ length: 28 }, (_, i) => {
+  const mins = 8 * 60 + i * 30;
+  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+});
+const occasions = ['Just because', 'An unbirthday', 'An actual birthday', 'Afternoon tea', 'Saturday supper club', 'Something else'];
+---
+
+<BaseLayout
+  title="Visit & book"
+  description="Opening hours, how to find Toomalie Day on Magical Street, London, and a form to book a table."
+>
+  <PageHero eyebrow="pop in for tea" title="Visit & book" image={heroImage}>
+    <p class="lede">Walk-ins are always welcome. For groups, Saturday supper club or a guaranteed seat, book below.</p>
+  </PageHero>
+
+  <div class="visit section page-grid">
+    <div class="layout popout">
+      <aside class="info" aria-label="Opening hours and address">
+        <section aria-labelledby="hours-title">
+          <h2 id="hours-title" class="h">Opening hours</h2>
+          <Hours live />
+        </section>
+
+        <section aria-labelledby="find-title">
+          <h2 id="find-title" class="h">Find us</h2>
+          <address>
+            {site.address.street}<br />
+            {`${site.address.locality} ${site.address.postcode}`}
+          </address>
+          <p>
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phoneDisplay}</a><br />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+          <p class="aside-note">
+            Step-free entrance and an accessible loo. High chairs, dog bowls and spare reading glasses on request.
+          </p>
+        </section>
+      </aside>
+
+      <section class="booking" id="book" aria-labelledby="book-title">
+        <h2 id="book-title" class="section-title">Book a table</h2>
+        <p class="demo-note" role="note">
+          <strong>Heads up:</strong> Toomalie Day is a concept restaurant. This form really submits (via Netlify
+          Forms) so you can try it, but no table will be waiting.
+        </p>
+
+        <form
+          name="booking"
+          method="POST"
+          action="/thanks/"
+          data-netlify="true"
+          netlify-honeypot="company"
+          class="form"
+        >
+          <input type="hidden" name="form-name" value="booking" />
+          <p class="honeypot" aria-hidden="true">
+            <label>Leave this empty: <input name="company" tabindex="-1" autocomplete="off" /></label>
+          </p>
+
+          <div class="field field--wide">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone <span class="opt">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" required data-min-today />
+          </div>
+
+          <div class="field">
+            <label for="time">Time</label>
+            <select id="time" name="time" required>
+              <option value="">Choose a time</option>
+              {times.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="guests">Guests</label>
+            <select id="guests" name="guests" required>
+              {
+                Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
+                  <option value={String(n)} selected={n === 2}>
+                    {n} {n === 1 ? 'guest' : 'guests'}
+                  </option>
+                ))
+              }
+              <option value="9+">9 or more — we’ll be in touch</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="occasion">Occasion</label>
+            <select id="occasion" name="occasion">
+              {occasions.map((o) => <option>{o}</option>)}
+            </select>
+          </div>
+
+          <div class="field field--wide">
+            <label for="notes">Anything we should know? <span class="opt">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="4" aria-describedby="notes-hint"></textarea>
+            <p id="notes-hint" class="hint">Allergies, accessibility needs, a cake with a name on it…</p>
+          </div>
+
+          <div class="field field--wide submit">
+            <button class="button" type="submit">Request booking</button>
+            <p class="hint">We reply within a day. Bookings are held for 15 minutes.</p>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Progressive enhancement: stop people booking yesterday.
+  const date = document.querySelector<HTMLInputElement>('[data-min-today]');
+  if (date) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    date.min = now.toISOString().slice(0, 10);
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(18rem, 1fr) 2fr;
+      align-items: start;
+    }
+
+    .info {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+
+  .info {
+    display: grid;
+    gap: 2.5rem;
+    padding: 2rem;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .h {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  address {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    margin-bottom: 1rem;
+  }
+
+  .aside-note {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .demo-note {
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 2rem;
+    border-left: 3px solid var(--rose);
+    background: color-mix(in srgb, var(--rose) 8%, transparent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-size: 0.95rem;
+  }
+
+  .form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    color: var(--cream);
+    transition: border-color 0.2s var(--ease);
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--muted);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+
+  input:user-invalid,
+  select:user-invalid {
+    border-color: var(--rose);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

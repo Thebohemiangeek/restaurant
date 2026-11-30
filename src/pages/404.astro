@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<BaseLayout title="Page not found" description="This page fell down the rabbit hole." index={false}>
+  <section class="message page-grid">
+    <div class="card">
+      <Logo size={64} class="mark" />
+      <p class="eyebrow">“which way ought I to go from here?”</p>
+      <h1>This page fell down the rabbit hole.</h1>
+      <p class="lede">
+        It depends a good deal on where you want to get to. Most people want one of these:
+      </p>
+      <p class="actions">
+        <a class="button" href="/">Home</a>
+        <a class="button button--ghost" href="/menu/">Menu</a>
+        <a class="button button--ghost" href="/visit/#book">Book a table</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .message {
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+
+  .card {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .card :global(.mark) {
+    color: var(--gold);
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+</style>
