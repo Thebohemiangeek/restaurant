@@ -1,0 +1,271 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+import neon from '../assets/hero-about.jpg';
+import room from '../assets/hero-home.jpg';
+import figs from '../assets/gallery/gallery-2.jpg';
+
+const pillars = [
+  {
+    title: 'From the market',
+    body: 'We shop the morning markets and write the specials board after. If it isn’t good today, it isn’t on.',
+  },
+  {
+    title: 'Always tea-time',
+    body: 'The clock above the counter stopped at six years ago and we never fixed it. Pots are bottomless with any meal.',
+  },
+  {
+    title: 'One place on',
+    body: 'No two-hour slots, no turning tables. When you’re done, you simply move one place on — or stay a while.',
+  },
+];
+---
+
+<BaseLayout
+  title="Our story"
+  description="How Toomalie Day — a Wonderland-inspired tea room and kitchen on Magical Street, London — came to be."
+>
+  <PageHero eyebrow="down the rabbit hole" title="Our story" image={neon} />
+
+  <section class="story section page-grid" aria-labelledby="story-title">
+    <div class="story-grid">
+      <div class="story-copy reveal">
+        <h2 id="story-title" class="section-title">A very merry unbirthday</h2>
+        <p class="lede">
+          Toomalie Day is named after a long summer afternoon: one that, like the best afternoons, didn’t seem to
+          want to end.
+        </p>
+        <p>
+          It started with a counter, a borrowed tea urn and a single mismatched table under a clock that had
+          stopped at six. Friends came for tea and stayed for supper; strangers came for supper and stayed for
+          tea. Eventually the table needed company.
+        </p>
+        <p>
+          Today the dining room seats forty, the menu changes with the market, and the clock still says six. We
+          cook simple food, generously: pancakes in cast-iron, soups that taste of the season, salads with more
+          fruit than they strictly need — and cake for anyone who can prove it isn’t their birthday.
+        </p>
+      </div>
+      <Picture
+        src={room}
+        alt="The Toomalie Day dining room: timber beams, hanging lamps and long shared tables."
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1100]}
+        sizes="(min-width: 56rem) 40vw, 92vw"
+        pictureAttributes={{ class: 'pic story-img story-img--room' }}
+      />
+      <Picture
+        src={figs}
+        alt="A brunch plate of figs, eggs, ham and grapes with two small coffees."
+        formats={['avif', 'webp']}
+        widths={[360, 600]}
+        sizes="(min-width: 56rem) 22vw, 60vw"
+        pictureAttributes={{ class: 'pic story-img story-img--figs' }}
+      />
+    </div>
+  </section>
+
+  <section class="pillars page-grid" aria-labelledby="pillars-title">
+    <h2 id="pillars-title" class="visually-hidden">What we believe</h2>
+    <ol class="pillar-list" role="list">
+      {
+        pillars.map((p, i) => (
+          <li class="pillar reveal">
+            <span class="num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="poem section page-grid" aria-labelledby="poem-title">
+    <figure class="reveal">
+      <h2 id="poem-title" class="visually-hidden">The poem on our wall</h2>
+      <blockquote>
+        <p>
+          A boat beneath a sunny sky,<br />
+          Lingering onward dreamily<br />
+          In an evening of July —
+        </p>
+        <p>
+          Children three that nestle near,<br />
+          Eager eye and willing ear,<br />
+          Pleased a simple tale to hear —
+        </p>
+        <p class="last">
+          Ever drifting down the stream —<br />
+          Lingering in the golden gleam —<br />
+          Life, what is it but a dream?
+        </p>
+      </blockquote>
+      <figcaption>
+        Lewis Carroll, closing poem of <cite>Through the Looking-Glass</cite> (1871) — painted above our counter.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="project page-grid" aria-labelledby="project-title">
+    <div class="project-card">
+      <p class="eyebrow">behind the looking glass</p>
+      <h2 id="project-title" class="section-title">About this project</h2>
+      <p>
+        Toomalie Day is a fictional restaurant — a concept and portfolio piece by{' '}
+        <a href={site.author.url}>Citron Red</a>. The first version (2020) was a CSS Grid exercise built with Gatsby,
+        styled-components and Contentful. In 2026 it was rebuilt from the ground up with Astro and TypeScript: the
+        menu lives in a typed content collection, images are optimised to AVIF/WebP at build time, layouts use
+        modern CSS Grid and subgrid, and the booking form runs on Netlify Forms — with almost no client-side
+        JavaScript.
+      </p>
+      <p><a href={site.repo}>Read the source on GitHub</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Copy and two photos share one grid; the small photo overlaps the large one. */
+  .story-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.5rem;
+  }
+
+  .story-copy {
+    grid-column: 1 / -1;
+  }
+
+  .story-copy p + p {
+    margin-top: 1.1rem;
+  }
+
+  .story-copy .lede {
+    margin-bottom: 1.5rem;
+  }
+
+  :global(.story-img) {
+    border-radius: var(--radius);
+  }
+
+  :global(.story-img--room) {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    aspect-ratio: 4 / 3;
+  }
+
+  :global(.story-img--figs) {
+    grid-column: 3 / 7;
+    grid-row: 3;
+    margin-top: -5rem;
+    aspect-ratio: 1;
+    border: 6px solid var(--ink);
+  }
+
+  @media (min-width: 56rem) {
+    .story-grid {
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 2rem;
+      row-gap: 0;
+    }
+
+    .story-copy {
+      grid-column: 1 / 6;
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+
+    :global(.story-img--room) {
+      grid-column: 8 / 13;
+      grid-row: 1;
+      aspect-ratio: 3 / 4;
+    }
+
+    :global(.story-img--figs) {
+      grid-column: 7 / 11;
+      grid-row: 2;
+      margin-top: -7rem;
+      border-width: 10px;
+    }
+  }
+
+  .pillar-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  .pillar {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    gap: 0.6rem;
+    padding: 2rem;
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-3);
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .pillar h3 {
+    font-size: var(--step-2);
+  }
+
+  .pillar p {
+    color: var(--muted);
+  }
+
+  .poem figure {
+    max-width: 38rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  blockquote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.45;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  blockquote .last {
+    color: var(--gold);
+  }
+
+  .poem figcaption {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .project {
+    padding-bottom: clamp(4rem, 10vw, 8rem);
+  }
+
+  .project-card {
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    border: 1px dashed var(--gold-deep);
+    border-radius: var(--radius);
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .project-card p + p {
+    margin-top: 1rem;
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+---
+
+<BaseLayout title="Booking requested" description="Thanks for your booking request." index={false}>
+  <section class="message page-grid">
+    <div class="card">
+      <Logo size={64} class="mark" />
+      <p class="eyebrow">curiouser and curiouser</p>
+      <h1>Thank you — your request is in.</h1>
+      <p class="lede">
+        If Toomalie Day were real, we’d be laying a place for you right now. It’s a concept restaurant, so instead
+        your message has landed safely with its creator via Netlify Forms.
+      </p>
+      <p class="actions">
+        <a class="button" href="/menu/">Back to the menu</a>
+        <a class="button button--ghost" href="/">Home</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .message {
+    padding-block: clamp(4rem, 12vw, 9rem);
+  }
+
+  .card {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .card :global(.mark) {
+    color: var(--gold);
+  }
+
+  h1 {
+    font-size: var(--step-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+</style>

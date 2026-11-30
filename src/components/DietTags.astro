@@ -1,0 +1,26 @@
+---
+interface Props {
+  tags: Array<'v' | 'vg' | 'gf' | 'n'>;
+}
+const labels = { v: 'Vegetarian', vg: 'Vegan', gf: 'Gluten-free', n: 'Contains nuts' } as const;
+const { tags } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="diet" aria-label="Dietary information">
+      {tags.map((t) => (
+        <li>
+          <abbr title={labels[t]} aria-hidden="true">{t}</abbr>
+          <span class="visually-hidden">{labels[t]}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  abbr {
+    text-decoration: none;
+  }
+</style>
